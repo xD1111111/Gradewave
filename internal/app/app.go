@@ -14,7 +14,6 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/recover"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/xD1111111/Gradewave/internal/auth"
-	"github.com/xD1111111/Gradewave/internal/catalog"
 	"github.com/xD1111111/Gradewave/internal/config"
 	"github.com/xD1111111/Gradewave/internal/middleware"
 	"github.com/xD1111111/Gradewave/internal/store"
@@ -71,7 +70,7 @@ func newApp(db *pgxpool.Pool, tokens auth.Tokens, log *slog.Logger) *App {
 		return c.Next()
 	})
 	app := new(App{fiber: server, db: db})
-	registerRoutes(server, app.Health, catalog.NewHandler(catalog.NewSqlcRepository(db)), tokens)
+	registerRoutes(server, app.Health, db, tokens)
 	return app
 }
 

@@ -1,6 +1,7 @@
 package validator
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"net/mail"
@@ -24,10 +25,13 @@ type CustomValidator struct {
 	validator *validator.Validate
 }
 
-var codePattern = regexp.MustCompile(`^[\pL\pN][\pL\pN._/-]*$`)
+var (
+	codePattern   = regexp.MustCompile(`^[\pL\pN][\pL\pN._/-]*$`)
+	pointsPattern = regexp.MustCompile(`^(0|[1-9][0-9]{0,3})(\.[0-9]{1,2})?$`)
+)
 
 func NewCustomValidator() *CustomValidator {
-	v := validator.New()
+	v := validator.New(validator.WithTagNameFuncBlankOmit())
 	v.RegisterTagNameFunc(func(field reflect.StructField) string {
 		name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
 		if name == "-" {
@@ -46,6 +50,10 @@ func NewCustomValidator() *CustomValidator {
 	_ = v.RegisterValidation("plain_text", func(field validator.FieldLevel) bool {
 		value := field.Field().String()
 		return value != "" && !strings.ContainsRune(value, 0)
+	})
+	_ = v.RegisterValidation("max_points", func(field validator.FieldLevel) bool {
+		value := field.Field().Bytes()
+		return pointsPattern.Match(value) && len(bytes.Trim(value, "0.")) > 0
 	})
 	return new(CustomValidator{transform: modifiers.New(), validator: v})
 }
@@ -71,7 +79,7 @@ func (v *CustomValidator) Validate(input any) error {
 				message = hint
 			}
 		}
-		name := violation.Field()
+		_, name, _ := strings.Cut(violation.Namespace(), ".")
 		fields[name] = append(fields[name], message)
 	}
 	return new(ValidationError{Fields: fields})
