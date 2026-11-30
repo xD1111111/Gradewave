@@ -15,6 +15,11 @@ var (
 	ErrDuplicate         = errors.New("record already exists")
 	ErrReferenceNotFound = errors.New("referenced record does not exist")
 	ErrStudentGroup      = errors.New("all students must belong to the offering's group")
+	ErrNotFound          = errors.New("record not found")
+	ErrAssessmentState   = errors.New("invalid assessment state")
+	ErrAssessmentGraded  = errors.New("assessment has grades")
+	ErrPointsMaximum     = errors.New("points exceed the assessment maximum")
+	ErrGradeVersion      = errors.New("grade version is stale")
 )
 
 type SqlcRepository struct {

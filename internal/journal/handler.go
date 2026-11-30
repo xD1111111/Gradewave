@@ -37,7 +37,7 @@ type AssessmentRequest struct {
 	MaxPoints jsontext.Value `json:"max_points" validate:"max_points"`
 }
 
-type OfferingPath struct {
+type IDPath struct {
 	ID int64 `uri:"id" json:"id" validate:"gt=0" message:"must be positive"`
 }
 
@@ -130,16 +130,13 @@ func (h *Handler) CreateOffering(c fiber.Ctx) error {
 		response.Enrollments[i] = enrollmentResponse(enrollment)
 	}
 	for i, assessment := range result.Assessments {
-		response.Assessments[i] = AssessmentResponse{
-			ID: assessment.ID, OfferingID: assessment.OfferingID, Title: assessment.Title,
-			MaxPoints: jsontext.Value(assessment.MaxPoints), Status: assessment.Status,
-		}
+		response.Assessments[i] = assessmentResponse(assessment)
 	}
 	return c.Status(http.StatusCreated).JSON(response)
 }
 
 func (h *Handler) EnrollStudent(c fiber.Ctx) error {
-	path := new(OfferingPath)
+	path := new(IDPath)
 	if err := c.Bind().URI(path); err != nil {
 		return err
 	}
@@ -207,7 +204,7 @@ func enrollmentResponse(enrollment store.Enrollment) EnrollmentResponse {
 
 func journalError(operation string, err error) error {
 	switch {
-	case errors.Is(err, ErrOfferingNotFound):
+	case errors.Is(err, ErrOfferingNotFound), errors.Is(err, ErrNotFound):
 		return new(middleware.AppError{StatusCode: http.StatusNotFound, Code: "not_found", Message: err.Error()})
 	case errors.Is(err, ErrDuplicate):
 		return new(middleware.AppError{StatusCode: http.StatusConflict, Code: "duplicate_record", Message: err.Error()})
@@ -215,6 +212,14 @@ func journalError(operation string, err error) error {
 		return new(middleware.AppError{StatusCode: http.StatusBadRequest, Code: "reference_not_found", Message: err.Error()})
 	case errors.Is(err, ErrStudentGroup):
 		return new(middleware.AppError{StatusCode: http.StatusBadRequest, Code: "student_group_mismatch", Message: err.Error()})
+	case errors.Is(err, ErrAssessmentState):
+		return new(middleware.AppError{StatusCode: http.StatusConflict, Code: "assessment_state_conflict", Message: err.Error()})
+	case errors.Is(err, ErrAssessmentGraded):
+		return new(middleware.AppError{StatusCode: http.StatusConflict, Code: "assessment_has_grades", Message: err.Error()})
+	case errors.Is(err, ErrGradeVersion):
+		return new(middleware.AppError{StatusCode: http.StatusConflict, Code: "grade_version_conflict", Message: err.Error()})
+	case errors.Is(err, ErrPointsMaximum):
+		return new(middleware.AppError{StatusCode: http.StatusBadRequest, Code: "points_exceed_maximum", Message: err.Error()})
 	default:
 		return fmt.Errorf("%s: %w", operation, err)
 	}

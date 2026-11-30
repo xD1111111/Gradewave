@@ -6,6 +6,11 @@ RETURNING id, course_id, group_id, teacher_id, academic_year, term;
 -- name: OfferingGroup :one
 SELECT group_id FROM course_offerings WHERE id = $1;
 
+-- name: TeacherOwnsOffering :one
+SELECT EXISTS (
+    SELECT 1 FROM course_offerings WHERE id = $1 AND teacher_id = $2
+);
+
 -- name: CreateEnrollment :one
 INSERT INTO enrollments (offering_id, student_id)
 VALUES ($1, $2)

@@ -55,6 +55,9 @@ func NewCustomValidator() *CustomValidator {
 		value := field.Field().Bytes()
 		return pointsPattern.Match(value) && len(bytes.Trim(value, "0.")) > 0
 	})
+	_ = v.RegisterValidation("points", func(field validator.FieldLevel) bool {
+		return pointsPattern.Match(field.Field().Bytes())
+	})
 	return new(CustomValidator{transform: modifiers.New(), validator: v})
 }
 
