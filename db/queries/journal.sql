@@ -6,7 +6,7 @@ WHERE e.offering_id = $1
 ORDER BY s.full_name, s.id;
 
 -- name: OfferingAssessments :many
-SELECT id, offering_id, title, max_score::text AS max_points, status
+SELECT id, offering_id, title, max_points::text AS max_points, status
 FROM assessments
 WHERE offering_id = $1
 ORDER BY title, id;
@@ -21,9 +21,8 @@ ORDER BY g.assessment_id, g.enrollment_id;
 
 -- name: StudentJournal :many
 SELECT e.id AS enrollment_id, o.id AS offering_id, c.id AS course_id, c.title AS course_title,
-    a.id AS assessment_id, a.title AS assessment_title, a.max_score::text AS max_points,
-    coalesce(g.points::text, '')::text AS points, (g.enrollment_id IS NOT NULL)::boolean AS graded,
-    g.feedback
+    a.id AS assessment_id, a.title AS assessment_title, a.max_points::text AS max_points,
+    coalesce(g.points::text, '')::text AS points, (g.enrollment_id IS NOT NULL)::boolean AS graded
 FROM enrollments AS e
 JOIN course_offerings AS o ON o.id = e.offering_id
 JOIN courses AS c ON c.id = o.course_id

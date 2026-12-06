@@ -28,16 +28,16 @@ type JournalEnrollmentResponse struct {
 }
 
 type StudentJournalResponse struct {
-	EnrollmentID    int64          `json:"enrollment_id"`
-	OfferingID      int64          `json:"offering_id"`
-	CourseID        int64          `json:"course_id"`
-	CourseTitle     string         `json:"course_title"`
-	AssessmentID    int64          `json:"assessment_id"`
-	AssessmentTitle string         `json:"assessment_title"`
-	MaxPoints       jsontext.Value `json:"max_points"`
-	Points          jsontext.Value `json:"points"`
-	Graded          bool           `json:"graded"`
-	Feedback        *string        `json:"feedback"`
+	EnrollmentID    int64              `json:"enrollment_id"`
+	OfferingID      int64              `json:"offering_id"`
+	CourseID        int64              `json:"course_id"`
+	CourseTitle     string             `json:"course_title"`
+	AssessmentID    int64              `json:"assessment_id"`
+	AssessmentTitle string             `json:"assessment_title"`
+	MaxPoints       jsontext.Value     `json:"max_points"`
+	Points          jsontext.Value     `json:"points"`
+	Graded          bool               `json:"graded"`
+	Feedback        []FeedbackResponse `json:"feedback"`
 }
 
 func (h *Handler) TeacherJournal(c fiber.Ctx) error {
@@ -88,12 +88,13 @@ func (h *Handler) StudentJournal(c fiber.Ctx) error {
 			EnrollmentID: row.EnrollmentID, OfferingID: row.OfferingID, CourseID: row.CourseID, CourseTitle: row.CourseTitle,
 			AssessmentID: row.AssessmentID, AssessmentTitle: row.AssessmentTitle,
 			MaxPoints: jsontext.Value(row.MaxPoints), Graded: row.Graded,
+			Feedback: make([]FeedbackResponse, len(row.Feedback)),
 		}
 		if row.Graded {
 			entry.Points = jsontext.Value(row.Points)
 		}
-		if row.Feedback.Valid {
-			entry.Feedback = new(row.Feedback.String)
+		for j, comment := range row.Feedback {
+			entry.Feedback[j] = feedbackResponse(comment)
 		}
 		response[i] = entry
 	}

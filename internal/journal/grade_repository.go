@@ -39,6 +39,16 @@ func (r *SqlcRepository) UpdateGrade(ctx context.Context, teacherID int64, input
 	})
 }
 
+func (r *SqlcRepository) AddFeedback(ctx context.Context, teacherID int64, input store.AddFeedbackParams) (store.GradeFeedback, error) {
+	return r.assessmentTx(ctx, teacherID, input.AssessmentID, open, func(q *store.Queries) (store.GradeFeedback, error) {
+		row, err := q.AddFeedback(ctx, input)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return store.GradeFeedback{}, ErrNotFound
+		}
+		return row, err
+	})
+}
+
 func checkPoints(ctx context.Context, q *store.Queries, assessmentID, enrollmentID int64, points string) error {
 	valid, err := q.PointsWithinMaximum(ctx, store.PointsWithinMaximumParams{
 		AssessmentID: assessmentID, EnrollmentID: enrollmentID, Points: points,

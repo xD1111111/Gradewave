@@ -16,6 +16,7 @@ func RegisterTeacherRoutes(router fiber.Router, handler *Handler) {
 	router.Delete("/assessments/:id", handler.DeleteAssessment)
 	router.Post("/assessments/:id/grades/:enrollment_id", handler.CreateGrade)
 	router.Patch("/assessments/:id/grades/:enrollment_id", handler.UpdateGrade)
+	router.Post("/assessments/:id/grades/:enrollment_id/feedback", handler.AddFeedback)
 }
 
 func RegisterStudentRoutes(router fiber.Router, handler *Handler) {

@@ -32,6 +32,18 @@ type GradeResponse struct {
 	UpdatedAt    time.Time      `json:"updated_at"`
 }
 
+type AddFeedbackRequest struct {
+	Body string `json:"body" mod:"trim" validate:"plain_text" message:"must contain non-blank text without NUL characters"`
+}
+
+type FeedbackResponse struct {
+	ID           int64      `json:"id"`
+	EnrollmentID int64      `json:"enrollment_id"`
+	AssessmentID int64      `json:"assessment_id"`
+	Body         string     `json:"body"`
+	CreatedAt    *time.Time `json:"created_at"`
+}
+
 func (h *Handler) CreateGrade(c fiber.Ctx) error {
 	path := new(GradePath)
 	if err := c.Bind().URI(path); err != nil {
@@ -68,9 +80,37 @@ func (h *Handler) UpdateGrade(c fiber.Ctx) error {
 	return c.JSON(gradeResponse(grade))
 }
 
+func (h *Handler) AddFeedback(c fiber.Ctx) error {
+	path := new(GradePath)
+	if err := c.Bind().URI(path); err != nil {
+		return err
+	}
+	request := new(AddFeedbackRequest)
+	if err := c.Bind().JSON(request); err != nil {
+		return err
+	}
+	feedback, err := h.repository.AddFeedback(c.Context(), auth.Current(c).ID, store.AddFeedbackParams{
+		AssessmentID: path.ID, EnrollmentID: path.EnrollmentID, Body: request.Body,
+	})
+	if err != nil {
+		return journalError("adding grade feedback", err)
+	}
+	return c.Status(http.StatusCreated).JSON(feedbackResponse(feedback))
+}
+
 func gradeResponse(row store.CreateGradeRow) GradeResponse {
 	return GradeResponse{
 		AssessmentID: row.AssessmentID, EnrollmentID: row.EnrollmentID,
 		Points: jsontext.Value(row.Points), Version: row.Version, UpdatedAt: row.UpdatedAt.Time,
 	}
+}
+
+func feedbackResponse(row store.GradeFeedback) FeedbackResponse {
+	response := FeedbackResponse{
+		ID: row.ID, EnrollmentID: row.EnrollmentID, AssessmentID: row.AssessmentID, Body: row.Body,
+	}
+	if row.CreatedAt.Valid {
+		response.CreatedAt = new(row.CreatedAt.Time)
+	}
+	return response
 }

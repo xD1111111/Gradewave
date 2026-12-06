@@ -1,5 +1,5 @@
 -- name: PointsWithinMaximum :one
-SELECT (sqlc.arg(points)::text::numeric <= a.max_score)::boolean AS within_maximum
+SELECT (sqlc.arg(points)::text::numeric <= a.max_points)::boolean AS within_maximum
 FROM assessments AS a
 JOIN enrollments AS e ON e.offering_id = a.offering_id
 WHERE a.id = sqlc.arg(assessment_id) AND e.id = sqlc.arg(enrollment_id);

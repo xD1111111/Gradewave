@@ -12,7 +12,7 @@ type Assessment struct {
 	ID         int64          `json:"id"`
 	OfferingID int64          `json:"offering_id"`
 	Title      string         `json:"title"`
-	MaxScore   pgtype.Numeric `json:"max_score"`
+	MaxPoints  pgtype.Numeric `json:"max_points"`
 	Status     string         `json:"status"`
 }
 
@@ -42,9 +42,16 @@ type Grade struct {
 	EnrollmentID int64              `json:"enrollment_id"`
 	AssessmentID int64              `json:"assessment_id"`
 	Points       pgtype.Numeric     `json:"points"`
-	Feedback     pgtype.Text        `json:"feedback"`
 	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
 	Version      int32              `json:"version"`
+}
+
+type GradeFeedback struct {
+	ID           int64              `json:"id"`
+	EnrollmentID int64              `json:"enrollment_id"`
+	AssessmentID int64              `json:"assessment_id"`
+	Body         string             `json:"body"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
 }
 
 type Group struct {
