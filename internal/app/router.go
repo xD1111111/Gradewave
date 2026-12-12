@@ -6,6 +6,8 @@ import (
 	"github.com/xD1111111/Gradewave/internal/auth"
 	"github.com/xD1111111/Gradewave/internal/catalog"
 	"github.com/xD1111111/Gradewave/internal/journal"
+	"github.com/xD1111111/Gradewave/internal/reports"
+	"github.com/xD1111111/Gradewave/internal/store"
 )
 
 func registerRoutes(server *fiber.App, health fiber.Handler, db *pgxpool.Pool, tokens auth.Tokens) {
@@ -18,4 +20,5 @@ func registerRoutes(server *fiber.App, health fiber.Handler, db *pgxpool.Pool, t
 	journal.RegisterAdminRoutes(admin, handler)
 	journal.RegisterTeacherRoutes(api.Group("/teacher", auth.Require(auth.Teacher)), handler)
 	journal.RegisterStudentRoutes(api.Group("/student", auth.Require(auth.Student)), handler)
+	reports.RegisterRoutes(api.Group("/reports", auth.Require(auth.Admin, auth.Teacher)), reports.NewHandler(store.New(db)))
 }

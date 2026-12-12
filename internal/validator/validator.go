@@ -26,8 +26,9 @@ type CustomValidator struct {
 }
 
 var (
-	codePattern   = regexp.MustCompile(`^[\pL\pN][\pL\pN._/-]*$`)
-	pointsPattern = regexp.MustCompile(`^(0|[1-9][0-9]{0,3})(\.[0-9]{1,2})?$`)
+	codePattern    = regexp.MustCompile(`^[\pL\pN][\pL\pN._/-]*$`)
+	pointsPattern  = regexp.MustCompile(`^(0|[1-9][0-9]{0,3})(\.[0-9]{1,2})?$`)
+	percentPattern = regexp.MustCompile(`^((0|[1-9][0-9]?)(\.[0-9]{1,2})?|100(\.0{1,2})?)$`)
 )
 
 func NewCustomValidator() *CustomValidator {
@@ -57,6 +58,9 @@ func NewCustomValidator() *CustomValidator {
 	})
 	_ = v.RegisterValidation("points", func(field validator.FieldLevel) bool {
 		return pointsPattern.Match(field.Field().Bytes())
+	})
+	_ = v.RegisterValidation("percent", func(field validator.FieldLevel) bool {
+		return percentPattern.MatchString(field.Field().String())
 	})
 	return new(CustomValidator{transform: modifiers.New(), validator: v})
 }
