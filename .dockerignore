@@ -1,0 +1,5 @@
+.idea/
+.env
+**/*.sql.go
+/internal/store/db.go
+/internal/store/models.go
